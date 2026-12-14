@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Warga RW 06 - Perumahan Bumi Cabean Asri</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js untuk Diagram -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar untuk tabel ala spreadsheet */
+        .spreadsheet-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .spreadsheet-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .spreadsheet-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .spreadsheet-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Halaman Login (Muncul pertama kali sebelum masuk ke aplikasi) -->
+    <div id="loginScreen" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <!-- Header Login -->
+            <div class="bg-emerald-700 p-6 text-center text-white">
+                <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-3 backdrop-blur-xs">
+                    <i data-lucide="shield-check" class="w-8 h-8 text-emerald-200"></i>
+                </div>
+                <h2 class="text-xl font-bold tracking-tight">Login Pengurus RW 06</h2>
+                <p class="text-xs text-emerald-100 mt-1">
+                    Perumahan Bumi Cabean Asri, Kalipecabean - Candi
+                </p>
+            </div>
+
+            <!-- Form Login -->
+            <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div id="loginError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 rounded-lg text-xs font-medium flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span>Username atau Password salah! Silakan coba lagi.</span>
+                </div>
+
+                <div>
+                    <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="text" id="loginUsername" required placeholder="Masukkan username" class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="password" id="loginPassword" required placeholder="Masukkan password" class="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer" title="Lihat/Sembunyikan Password">
+                            <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer mt-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk ke Aplikasi</span>
+                </button>
+
+                <!-- Info Akun Default -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+                    <p class="font-semibold text-slate-700 flex items-center gap-1">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        Info Login Standar Pengurus:
+                    </p>
+                    <div class="flex justify-between pl-4">
+                        <span>Username: <strong class="font-mono text-slate-800">adminrw06</strong></span>
+                        <span>Password: <strong class="font-mono text-slate-800">cabean123</strong></span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Wrapper Aplikasi Utama (Tersembunyi sebelum login) -->
+    <div id="mainApp" class="hidden">
+
+    <!-- Header Utama -->
+    <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="bg-white/10 p-2.5 rounded-xl backdrop-blur-sm shrink-0">
+                        <i data-lucide="home" class="w-7 h-7 text-emerald-200"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-snug">
+                            Data Warga RW 06 Perumahan Bumi Cabean Asri
+                        </h1>
+                        <p class="text-xs sm:text-sm text-emerald-100 flex items-center gap-1 mt-0.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            Desa Kalipecabean, Kecamatan Candi, Kabupaten Sidoarjo (RT 01 - RT 17)
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Tombol Aksi Utama -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-semibold px-4 py-2 rounded-lg text-sm shadow-sm flex items-center gap-2 transition cursor-pointer">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Tambah Warga</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500 font-medium px-3.5 py-2 rounded-lg text-sm flex items-center gap-2 transition cursor-pointer" title="Unduh format Excel/CSV">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Ekspor CSV</span>
+                    </button>
+                    <button onclick="openPasswordModal()" class="bg-emerald-800/80 hover:bg-emerald-900 text-emerald-100 border border-emerald-600 font-medium px-3 py-2 rounded-lg text-sm flex items-center gap-1.5 transition cursor-pointer" title="Ubah Username & Password">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Akun</span>
+                    </button>
+                    <button onclick="handleLogout()" class="bg-rose-600 hover:bg-rose-700 text-white font-medium px-3 py-2 rounded-lg text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Keluar dari Aplikasi">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Navigasi Tab (Dashboard Diagram vs Spreadsheet Data) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
+            <div class="flex space-x-2">
+                <button id="tab-all" onclick="switchTab('all')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-sm transition cursor-pointer">
+                    Tampilan Lengkap
+                </button>
+                <button id="tab-chart" onclick="switchTab('chart')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+                    Hanya Diagram
+                </button>
+                <button id="tab-sheet" onclick="switchTab('sheet')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+                    Hanya Tabel Sheet
+                </button>
+            </div>
+
+            <!-- Filter Global RT -->
+            <div class="flex items-center gap-2">
+                <label for="filterRT" class="text-sm font-medium text-slate-600 whitespace-nowrap">Filter Wilayah:</label>
+                <select id="filterRT" onchange="applyFilters()" class="bg-white border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-2 font-medium shadow-sm">
+                    <option value="ALL">Semua RT (RW 06)</option>
+                    <!-- Opsi RT 01 - RT 17 di-generate via JS -->
+                </select>
+            </div>
+        </div>
+
+        <!-- Ringkasan Statistik (KPI Cards) -->
+        <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase">Total Penduduk</p>
+                    <p id="stat-total" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+                    <p class="text-xs text-emerald-600 mt-1 font-medium">Jiwa terdaftar</p>
+                </div>
+                <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase">Kepala Keluarga</p>
+                    <p id="stat-kk" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Total KK Aktif</p>
+                </div>
+                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase">Laki-Laki</p>
+                    <p id="stat-male" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+                    <p id="stat-male-pct" class="text-xs text-slate-500 mt-1">0%</p>
+                </div>
+                <div class="p-3 bg-sky-50 text-sky-600 rounded-xl">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase">Perempuan</p>
+                    <p id="stat-female" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+                    <p id="stat-female-pct" class="text-xs text-slate-500 mt-1">0%</p>
+                </div>
+                <div class="p-3 bg-rose-50 text-rose-600 rounded-xl">
+                    <i data-lucide="user-check" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between col-span-2 lg:col-span-1">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase">Jumlah Wilayah</p>
+                    <p class="text-2xl font-bold text-slate-800 mt-1">17 RT</p>
+                    <p class="text-xs text-amber-600 mt-1 font-medium">1 RW (RW 06)</p>
+                </div>
+                <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                    <i data-lucide="map" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Diagram / Grafik (Visualisasi Data) -->
+        <section id="section-charts" class="space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- Diagram Batang: Jumlah Warga per RT 01 - RT 17 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm lg:col-span-2">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">Distribusi Penduduk per RT (RT 01 - RT 17)</h2>
+                            <p class="text-xs text-slate-500">Perbandingan jumlah jiwa di setiap Rukun Tetangga RW 06</p>
+                        </div>
+                        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md border border-emerald-200">Grafik Batang</span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="rtChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Diagram Lingkaran: Jenis Kelamin & Status -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Komposisi Jenis Kelamin</h2>
+                        <p class="text-xs text-slate-500 mb-4">Rasio Laki-laki dan Perempuan</p>
+                    </div>
+                    <div class="relative h-48 w-full flex items-center justify-center">
+                        <canvas id="genderChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-center text-xs">
+                        <div class="bg-slate-50 p-2 rounded-lg">
+                            <span class="text-slate-500 block">Warga Tetap</span>
+                            <span id="stat-tetap" class="font-bold text-slate-800 text-sm">0</span>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-lg">
+                            <span class="text-slate-500 block">Warga Kontrak/Kos</span>
+                            <span id="stat-kontrak" class="font-bold text-slate-800 text-sm">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagram Tambahan: Kategori Usia & Status Hunian -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-800 mb-1">Kelompok Usia Penduduk</h2>
+                    <p class="text-xs text-slate-500 mb-4">Klasifikasi Balita, Anak/Remaja, Dewasa/Produktif, dan Lansia</p>
+                    <div class="relative h-52 w-full">
+                        <canvas id="ageChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-800 mb-1">Status Kependudukan & Hunian</h2>
+                    <p class="text-xs text-slate-500 mb-4">Berdasarkan status domisili di Perumahan Bumi Cabean Asri</p>
+                    <div class="relative h-52 w-full">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Tabel Spreadsheet (Ala Google Sheets) -->
+        <section id="section-sheet" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Toolbar Spreadsheet -->
+            <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                    <h2 class="font-bold text-slate-800 text-base">Lembar Data Warga (Spreadsheet View)</h2>
+                    <span id="row-count-badge" class="text-xs bg-slate-200 text-slate-700 font-semibold px-2 py-0.5 rounded-full">0 Baris</span>
+                </div>
+
+                <!-- Pencarian dan Reset -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-grow sm:flex-grow-0">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        <input type="text" id="searchInput" onkeyup="applyFilters()" placeholder="Cari Nama, NIK, Blok Rumah..." class="pl-9 pr-4 py-1.5 bg-white border border-slate-300 rounded-lg text-sm focus:ring-emerald-500 focus:border-emerald-500 w-full sm:w-64">
+                    </div>
+                    
+                    <select id="filterGender" onchange="applyFilters()" class="bg-white border border-slate-300 text-slate-700 text-sm rounded-lg p-1.5">
+                        <option value="ALL">Semua Gender</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+
+                    <button onclick="resetSampleData()" class="text-xs text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-rose-50 transition cursor-pointer" title="Kembalikan data contoh awal">
+                        Reset Contoh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Data -->
+            <div class="overflow-x-auto spreadsheet-container max-h-[500px]">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead class="text-xs text-slate-700 uppercase bg-slate-100 sticky top-0 z-10 border-b border-slate-300">
+                        <tr>
+                            <th class="px-3 py-3 border-r border-slate-200 text-center w-12 bg-slate-100">No</th>
+                            <th class="px-4 py-3 border-r border-slate-200">RT / RW</th>
+                            <th class="px-4 py-3 border-r border-slate-200">Blok / No. Rumah</th>
+                            <th class="px-4 py-3 border-r border-slate-200">No. KK</th>
+                            <th class="px-4 py-3 border-r border-slate-200">NIK</th>
+                            <th class="px-4 py-3 border-r border-slate-200">Nama Lengkap</th>
+                            <th class="px-4 py-3 border-r border-slate-200">L/P</th>
+                            <th class="px-4 py-3 border-r border-slate-200">Usia</th>
+                            <th class="px-4 py-3 border-r border-slate-200">Hubungan Keluarga</th>
+                            <th class="px-4 py-3 border-r border-slate-200">Pekerjaan</th>
+                            <th class="px-4 py-3 border-r border-slate-200">Status Hunian</th>
+                            <th class="px-4 py-3 text-center w-24">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wargaTableBody" class="divide-y divide-slate-200 bg-white">
+                        <!-- Baris data akan dirender oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Spreadsheet -->
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>💡 Tips: Klik <strong>Tambah Warga</strong> untuk menginput data baru, atau <strong>Ekspor CSV</strong> untuk membuka di Google Sheets / Excel.</span>
+                <span>Data tersimpan otomatis di perangkat Anda.</span>
+            </div>
+        </section>
+
+    </main>
+
+    </div> <!-- Penutup Wrapper Aplikasi Utama (#mainApp) -->
+
+    <!-- Modal Pengaturan Akun (Ubah User & Password) -->
+    <div id="passwordModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-800">Pengaturan Akun Login</h3>
+                <button onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveCredentials(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username Baru *</label>
+                    <input type="text" id="newUsername" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru *</label>
+                    <input type="text" id="newPassword" required minlength="4" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+                    <button type="button" onclick="closePasswordModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition cursor-pointer">
+                        Simpan Akun
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Form Tambah / Edit Data Warga -->
+    <div id="wargaModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-800">Tambah Data Warga Baru</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="wargaForm" onsubmit="saveWarga(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editId">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah RT *</label>
+                        <select id="inputRT" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                            <!-- Diisi otomatis RT 01 - RT 17 -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah RW</label>
+                        <input type="text" value="RW 06" readonly class="w-full border border-slate-200 bg-slate-100 text-slate-600 rounded-lg p-2.5 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Blok & No. Rumah *</label>
+                        <input type="text" id="inputBlok" required placeholder="Contoh: Blok B2 / No. 14" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor KK (16 Digit) *</label>
+                        <input type="text" id="inputKK" required maxlength="16" placeholder="3515xxxxxxxxxxxx" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIK (16 Digit) *</label>
+                        <input type="text" id="inputNIK" required maxlength="16" placeholder="3515xxxxxxxxxxxx" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap (Sesuai KTP) *</label>
+                        <input type="text" id="inputNama" required placeholder="Masukkan nama lengkap" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Usia (Tahun) *</label>
+                        <input type="number" id="inputUsia" required min="0" max="120" placeholder="Contoh: 35" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin *</label>
+                        <select id="inputGender" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status dalam Keluarga *</label>
+                        <select id="inputHubungan" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                            <option value="Kepala Keluarga">Kepala Keluarga</option>
+                            <option value="Istri">Istri</option>
+                            <option value="Anak">Anak</option>
+                            <option value="Orang Tua / Mertua">Orang Tua / Mertua</option>
+                            <option value="Famili Lain">Famili Lain</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Hunian *</label>
+                        <select id="inputStatus" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                            <option value="Warga Tetap">Warga Tetap (KTP Setempat)</option>
+                            <option value="Warga Domisili">Warga Domisili (KTP Luar)</option>
+                            <option value="Kontrak / Kos">Kontrak / Kos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pekerjaan</label>
+                    <input type="text" id="inputPekerjaan" placeholder="Contoh: Karyawan Swasta, Wiraswasta, PNS, Pelajar, IRT" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition cursor-pointer">
+                        Simpan Data
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus (Pengganti confirm()) -->
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">Hapus Data Warga?</h3>
+                <p id="deleteTargetName" class="text-sm text-slate-500 mt-1">Data yang dihapus tidak dapat dikembalikan.</p>
+            </div>
+            <div class="flex justify-center gap-3 pt-2">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+                    Batal
+                </button>
+                <button id="confirmDeleteBtn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition cursor-pointer">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">Berhasil disimpan!</span>
+    </div>
+
+    <script>
+        // Inisialisasi Ikon Lucide
+        lucide.createIcons();
+
+        // Daftar 17 RT di RW 06 Perumahan Bumi Cabean Asri
+        const daftarRT = Array.from({ length: 17 }, (_, i) => {
+            const num = (i + 1).toString().padStart(2, '0');
+            return `RT ${num}`;
+        });
+
+        // Data Awal Contoh (Mock Data realistis untuk Bumi Cabean Asri, Kalipecabean, Candi, Sidoarjo)
+        const initialSampleData = [
+            { id: 1, rt: 'RT 01', rw: 'RW 06', blok: 'Blok A1 / No. 01', kk: '3515061204800001', nik: '3515061204800001', nama: 'Budi Santoso, S.T.', gender: 'Laki-laki', usia: 45, hubungan: 'Kepala Keluarga', pekerjaan: 'Karyawan Swasta', status: 'Warga Tetap' },
+            { id: 2, rt: 'RT 01', rw: 'RW 06', blok: 'Blok A1 / No. 01', kk: '3515061204800001', nik: '3515065508830002', nama: 'Siti Aminah', gender: 'Perempuan', usia: 42, hubungan: 'Istri', pekerjaan: 'Ibu Rumah Tangga', status: 'Warga Tetap' },
+            { id: 3, rt: 'RT 01', rw: 'RW 06', blok: 'Blok A1 / No. 01', kk: '3515061204800001', nik: '3515061003100003', nama: 'Rafi Ahmad Pratama', gender: 'Laki-laki', usia: 15, hubungan: 'Anak', pekerjaan: 'Pelajar', status: 'Warga Tetap' },
+            { id: 4, rt: 'RT 02', rw: 'RW 06', blok: 'Blok A2 / No. 12', kk: '3515062001750004', nik: '3515062001750004', nama: 'H. Ahmad Fauzi', gender: 'Laki-laki', usia: 51, hubungan: 'Kepala Keluarga', pekerjaan: 'Wiraswasta', status: 'Warga Tetap' },
+            { id: 5, rt: 'RT 02', rw: 'RW 06', blok: 'Blok A2 / No. 12', kk: '3515062001750004', nik: '3515064509780005', nama: 'Nurul Hidayati', gender: 'Perempuan', usia: 47, hubungan: 'Istri', pekerjaan: 'Guru', status: 'Warga Tetap' },
+            { id: 6, rt: 'RT 03', rw: 'RW 06', blok: 'Blok B1 / No. 05', kk: '3515061407880006', nik: '3515061407880006', nama: 'Dimas Anggara', gender: 'Laki-laki', usia: 38, hubungan: 'Kepala Keluarga', pekerjaan: 'Pegawai BUMN', status: 'Warga Tetap' },
+            { id: 7, rt: 'RT 03', rw: 'RW 06', blok: 'Blok B1 / No. 05', kk: '3515061407880006', nik: '3515066011900007', nama: 'Rina Marlina', gender: 'Perempuan', usia: 35, hubungan: 'Istri', pekerjaan: 'Perawat', status: 'Warga Tetap' },
+            { id: 8, rt: 'RT 03', rw: 'RW 06', blok: 'Blok B1 / No. 05', kk: '3515061407880006', nik: '3515060505220008', nama: 'Alya Putri Anggara', gender: 'Perempuan', usia: 4, hubungan: 'Anak', pekerjaan: 'Belum Bekerja', status: 'Warga Tetap' },
+            { id: 9, rt: 'RT 04', rw: 'RW 06', blok: 'Blok B3 / No. 08', kk: '3515060101620009', nik: '3515060101620009', nama: 'Soemarto', gender: 'Laki-laki', usia: 64, hubungan: 'Kepala Keluarga', pekerjaan: 'Pensiunan', status: 'Warga Tetap' },
+            { id: 10, rt: 'RT 05', rw: 'RW 06', blok: 'Blok C1 / No. 19', kk: '3578011209920010', nik: '3578011209920010', nama: 'Andi Wijaya', gender: 'Laki-laki', usia: 34, hubungan: 'Kepala Keluarga', pekerjaan: 'IT Engineer', status: 'Kontrak / Kos' },
+            { id: 11, rt: 'RT 06', rw: 'RW 06', blok: 'Blok C2 / No. 03', kk: '3515061804850011', nik: '3515061804850011', nama: 'Hendro Purnomo', gender: 'Laki-laki', usia: 41, hubungan: 'Kepala Keluarga', pekerjaan: 'Karyawan Swasta', status: 'Warga Tetap' },
+            { id: 12, rt: 'RT 07', rw: 'RW 06', blok: 'Blok D1 / No. 11', kk: '3515062506810012', nik: '3515062506810012', nama: 'Eko Prasetyo', gender: 'Laki-laki', usia: 44, hubungan: 'Kepala Keluarga', pekerjaan: 'Pedagang', status: 'Warga Tetap' },
+            { id: 13, rt: 'RT 08', rw: 'RW 06', blok: 'Blok D4 / No. 02', kk: '3515065203890013', nik: '3515065203890013', nama: 'Dewi Sartika', gender: 'Perempuan', usia: 37, hubungan: 'Kepala Keluarga', pekerjaan: 'Wiraswasta', status: 'Warga Tetap' },
+            { id: 14, rt: 'RT 09', rw: 'RW 06', blok: 'Blok E1 / No. 15', kk: '3515061111840014', nik: '3515061111840014', nama: 'Agus Salim', gender: 'Laki-laki', usia: 42, hubungan: 'Kepala Keluarga', pekerjaan: 'Karyawan Pabrik', status: 'Warga Tetap' },
+            { id: 15, rt: 'RT 10', rw: 'RW 06', blok: 'Blok E3 / No. 07', kk: '3515060908950015', nik: '3515060908950015', nama: 'Fajar Nugroho', gender: 'Laki-laki', usia: 31, hubungan: 'Kepala Keluarga', pekerjaan: 'Akuntan', status: 'Warga Domisili' },
+            { id: 16, rt: 'RT 11', rw: 'RW 06', blok: 'Blok F1 / No. 21', kk: '3515061702790016', nik: '3515061702790016', nama: 'Bambang Pamungkas', gender: 'Laki-laki', usia: 47, hubungan: 'Kepala Keluarga', pekerjaan: 'PNS', status: 'Warga Tetap' },
+            { id: 17, rt: 'RT 12', rw: 'RW 06', blok: 'Blok F2 / No. 09', kk: '3515064807860017', nik: '3515064807860017', nama: 'Sri Wahyuni', gender: 'Perempuan', usia: 40, hubungan: 'Istri', pekerjaan: 'Ibu Rumah Tangga', status: 'Warga Tetap' },
+            { id: 18, rt: 'RT 13', rw: 'RW 06', blok: 'Blok G1 / No. 04', kk: '3515063012820018', nik: '3515063012820018', nama: 'Rudi Hartono', gender: 'Laki-laki', usia: 43, hubungan: 'Kepala Keluarga', pekerjaan: 'Teknisi', status: 'Warga Tetap' },
+            { id: 19, rt: 'RT 14', rw: 'RW 06', blok: 'Blok G3 / No. 16', kk: '3515061505910019', nik: '3515061505910019', nama: 'Yusuf Mansyur', gender: 'Laki-laki', usia: 35, hubungan: 'Kepala Keluarga', pekerjaan: 'Dosen', status: 'Warga Tetap' },
+            { id: 20, rt: 'RT 15', rw: 'RW 06', blok: 'Blok H1 / No. 10', kk: '3515062208870020', nik: '3515062208870020', nama: 'Hendra Setiawan', gender: 'Laki-laki', usia: 39, hubungan: 'Kepala Keluarga', pekerjaan: 'Wiraswasta', status: 'Warga Tetap' },
+            { id: 21, rt: 'RT 16', rw: 'RW 06', blok: 'Blok H2 / No. 06', kk: '3515066404930021', nik: '3515066404930021', nama: 'Maya Estianty', gender: 'Perempuan', usia: 33, hubungan: 'Istri', pekerjaan: 'Desainer', status: 'Kontrak / Kos' },
+            { id: 22, rt: 'RT 17', rw: 'RW 06', blok: 'Blok I1 / No. 18', kk: '3515060303700022', nik: '3515060303700022', nama: 'Slamet Riyadi', gender: 'Laki-laki', usia: 56, hubungan: 'Kepala Keluarga', pekerjaan: 'Karyawan Swasta', status: 'Warga Tetap' },
+            { id: 23, rt: 'RT 17', rw: 'RW 06', blok: 'Blok I1 / No. 18', kk: '3515060303700022', nik: '3515064405740023', nama: 'Endang Sulastri', gender: 'Perempuan', usia: 52, hubungan: 'Istri', pekerjaan: 'Ibu Rumah Tangga', status: 'Warga Tetap' }
+        ];
+
+        // State Aplikasi
+        let wargaData = JSON.parse(localStorage.getItem('warga_rw06_bca')) || initialSampleData;
+        let rtChartInstance = null;
+        let genderChartInstance = null;
+        let ageChartInstance = null;
+        let statusChartInstance = null;
+        let deleteTargetId = null;
+
+        // Sistem Autentikasi Login (User & Password)
+        const defaultAuth = { username: 'superadmin', password: 'cabean123' };
+        let authCredentials = JSON.parse(localStorage.getItem('auth_rw06_bca')) || defaultAuth;
+
+        function checkLoginStatus() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn_rw06') === 'true';
+            if (isLoggedIn) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                applyFilters();
+            } else {
+                document.getElementById('loginScreen').classList.remove('hidden');
+                document.getElementById('mainApp').classList.add('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+            const errorBox = document.getElementById('loginError');
+
+            // Mendukung login dengan password default 'user' maupun 'cabean123' atau password kustom yang sudah diubah
+            const isValidDefault = (user === 'adminrw06' && (pass === 'user' || pass === 'cabean123'));
+            const isValidCustom = (user === authCredentials.username && pass === authCredentials.password);
+
+            if (isValidDefault || isValidCustom) {
+                errorBox.classList.add('hidden');
+                sessionStorage.setItem('isLoggedIn_rw06', 'true');
+                checkLoginStatus();
+                showToast(`Selamat datang, ${user}!`);
+            } else {
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('isLoggedIn_rw06');
+            document.getElementById('loginForm').reset();
+            checkLoginStatus();
+            showToast('Anda telah keluar dari aplikasi.');
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('loginPassword');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function openPasswordModal() {
+            document.getElementById('newUsername').value = authCredentials.username;
+            document.getElementById('newPassword').value = authCredentials.password;
+            document.getElementById('passwordModal').classList.remove('hidden');
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+
+        function saveCredentials(e) {
+            e.preventDefault();
+            const newU = document.getElementById('newUsername').value.trim();
+            const newP = document.getElementById('newPassword').value.trim();
+            authCredentials = { username: newU, password: newP };
+            localStorage.setItem('auth_rw06_bca', JSON.stringify(authCredentials));
+            closePasswordModal();
+            showToast('Username & Password berhasil diperbarui!');
+        }
+
+        // Populate Dropdown RT 01 - RT 17
+        function initRTDropdowns() {
+            const filterRT = document.getElementById('filterRT');
+            const inputRT = document.getElementById('inputRT');
+            
+            daftarRT.forEach(rt => {
+                const opt1 = document.createElement('option');
+                opt1.value = rt;
+                opt1.textContent = `${rt} / RW 06`;
+                filterRT.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = rt;
+                opt2.textContent = rt;
+                inputRT.appendChild(opt2);
+            });
+        }
+
+        // Simpan ke LocalStorage
+        function syncStorage() {
+            localStorage.setItem('warga_rw06_bca', JSON.stringify(wargaData));
+        }
+
+        // Tampilkan Notifikasi Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Filter & Render Ulang Semua Komponen
+        function applyFilters() {
+            const selectedRT = document.getElementById('filterRT').value;
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const selectedGender = document.getElementById('filterGender').value;
+
+            const filteredData = wargaData.filter(w => {
+                const matchRT = selectedRT === 'ALL' || w.rt === selectedRT;
+                const matchGender = selectedGender === 'ALL' || w.gender === selectedGender;
+                const matchSearch = 
+                    w.nama.toLowerCase().includes(searchQuery) ||
+                    w.nik.includes(searchQuery) ||
+                    w.kk.includes(searchQuery) ||
+                    w.blok.toLowerCase().includes(searchQuery) ||
+                    w.rt.toLowerCase().includes(searchQuery);
+                return matchRT && matchGender && matchSearch;
+            });
+
+            renderTable(filteredData);
+            updateKPIs(filteredData);
+            updateCharts(filteredData);
+        }
+
+        // Render Tabel ala Spreadsheet
+        function renderTable(data) {
+            const tbody = document.getElementById('wargaTableBody');
+            document.getElementById('row-count-badge').textContent = `${data.length} Baris`;
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="12" class="px-6 py-10 text-center text-slate-500">
+                            <p class="font-medium text-base">Tidak ada data warga yang cocok</p>
+                            <p class="text-xs mt-1">Coba ubah filter wilayah RT atau kata kunci pencarian Anda.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            data.forEach((w, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-emerald-50/50 transition group';
+                
+                // Badge status hunian
+                let statusBadge = 'bg-emerald-100 text-emerald-800';
+                if (w.status === 'Kontrak / Kos') statusBadge = 'bg-amber-100 text-amber-800';
+                if (w.status === 'Warga Domisili') statusBadge = 'bg-blue-100 text-blue-800';
+
+                tr.innerHTML = `
+                    <td class="px-3 py-2.5 border-r border-slate-200 text-center text-xs font-mono text-slate-500 bg-slate-50/50">${index + 1}</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 font-semibold text-slate-700 whitespace-nowrap">${w.rt} / RW 06</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 text-slate-700 whitespace-nowrap">${w.blok}</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 font-mono text-xs text-slate-600">${w.kk}</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 font-mono text-xs text-slate-600">${w.nik}</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 font-medium text-slate-900 whitespace-nowrap">${w.nama}</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 text-center">
+                        <span class="px-2 py-0.5 rounded text-xs font-semibold ${w.gender === 'Laki-laki' ? 'bg-sky-100 text-sky-700' : 'bg-rose-100 text-rose-700'}">
+                            ${w.gender === 'Laki-laki' ? 'L' : 'P'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 text-center text-slate-700">${w.usia} th</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 text-slate-700 whitespace-nowrap">${w.hubungan}</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 text-slate-600 whitespace-nowrap">${w.pekerjaan || '-'}</td>
+                    <td class="px-4 py-2.5 border-r border-slate-200 whitespace-nowrap">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadge}">${w.status}</span>
+                    </td>
+                    <td class="px-4 py-2.5 text-center whitespace-nowrap">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="editWarga(${w.id})" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit Data">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="promptDelete(${w.id}, '${w.nama.replace(/'/g, "\\'")}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Data">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Update Kartu Statistik KPI
+        function updateKPIs(data) {
+            const total = data.length;
+            const uniqueKK = new Set(data.map(w => w.kk)).size;
+            const male = data.filter(w => w.gender === 'Laki-laki').length;
+            const female = data.filter(w => w.gender === 'Perempuan').length;
+            const tetap = data.filter(w => w.status === 'Warga Tetap').length;
+            const kontrak = data.filter(w => w.status !== 'Warga Tetap').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-kk').textContent = uniqueKK;
+            document.getElementById('stat-male').textContent = male;
+            document.getElementById('stat-female').textContent = female;
+            document.getElementById('stat-tetap').textContent = tetap;
+            document.getElementById('stat-kontrak').textContent = kontrak;
+
+            const malePct = total > 0 ? Math.round((male / total) * 100) : 0;
+            const femalePct = total > 0 ? Math.round((female / total) * 100) : 0;
+            document.getElementById('stat-male-pct').textContent = `${malePct}% dari total`;
+            document.getElementById('stat-female-pct').textContent = `${femalePct}% dari total`;
+        }
+
+        // Render & Update Semua Diagram (Chart.js)
+        function updateCharts(filteredData) {
+            // 1. Grafik Batang per RT (Selalu tampilkan RT 01 - RT 17 agar perbandingan terlihat jelas)
+            const rtCounts = daftarRT.map(rt => wargaData.filter(w => w.rt === rt).length);
+            const selectedRT = document.getElementById('filterRT').value;
+            const barColors = daftarRT.map(rt => 
+                (selectedRT === 'ALL' || selectedRT === rt) ? '#059669' : '#cbd5e1'
+            );
+
+            if (rtChartInstance) rtChartInstance.destroy();
+            const ctxRT = document.getElementById('rtChart').getContext('2d');
+            rtChartInstance = new Chart(ctxRT, {
+                type: 'bar',
+                data: {
+                    labels: daftarRT,
+                    datasets: [{
+                        label: 'Jumlah Jiwa',
+                        data: rtCounts,
+                        backgroundColor: barColors,
+                        borderRadius: 6,
+                        barPercentage: 0.7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, precision: 0 },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // 2. Grafik Doughnut Jenis Kelamin (Mengikuti filter aktif)
+            const maleCount = filteredData.filter(w => w.gender === 'Laki-laki').length;
+            const femaleCount = filteredData.filter(w => w.gender === 'Perempuan').length;
+
+            if (genderChartInstance) genderChartInstance.destroy();
+            const ctxGender = document.getElementById('genderChart').getContext('2d');
+            genderChartInstance = new Chart(ctxGender, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Laki-laki', 'Perempuan'],
+                    datasets: [{
+                        data: [maleCount, femaleCount],
+                        backgroundColor: ['#0284c7', '#e11d48'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15 } }
+                    }
+                }
+            });
+
+            // 3. Grafik Kategori Usia
+            const balita = filteredData.filter(w => w.usia <= 5).length;
+            const anakRemaja = filteredData.filter(w => w.usia > 5 && w.usia <= 17).length;
+            const dewasa = filteredData.filter(w => w.usia > 17 && w.usia < 60).length;
+            const lansia = filteredData.filter(w => w.usia >= 60).length;
+
+            if (ageChartInstance) ageChartInstance.destroy();
+            const ctxAge = document.getElementById('ageChart').getContext('2d');
+            ageChartInstance = new Chart(ctxAge, {
+                type: 'bar',
+                data: {
+                    labels: ['Balita (0-5 th)', 'Anak/Remaja (6-17 th)', 'Dewasa (18-59 th)', 'Lansia (60+ th)'],
+                    datasets: [{
+                        label: 'Jumlah Jiwa',
+                        data: [balita, anakRemaja, dewasa, lansia],
+                        backgroundColor: ['#38bdf8', '#34d399', '#10b981', '#f59e0b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 4. Grafik Status Hunian
+            const tetapCount = filteredData.filter(w => w.status === 'Warga Tetap').length;
+            const domisiliCount = filteredData.filter(w => w.status === 'Warga Domisili').length;
+            const kontrakCount = filteredData.filter(w => w.status === 'Kontrak / Kos').length;
+
+            if (statusChartInstance) statusChartInstance.destroy();
+            const ctxStatus = document.getElementById('statusChart').getContext('2d');
+            statusChartInstance = new Chart(ctxStatus, {
+                type: 'pie',
+                data: {
+                    labels: ['Warga Tetap', 'Warga Domisili', 'Kontrak / Kos'],
+                    datasets: [{
+                        data: [tetapCount, domisiliCount, kontrakCount],
+                        backgroundColor: ['#059669', '#3b82f6', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { usePointStyle: true, padding: 15 } }
+                    }
+                }
+            });
+        }
+
+        // Kontrol Modal Tambah/Edit
+        function openModal(isEdit = false) {
+            document.getElementById('wargaModal').classList.remove('hidden');
+            if (!isEdit) {
+                document.getElementById('modalTitle').textContent = 'Tambah Data Warga Baru';
+                document.getElementById('wargaForm').reset();
+                document.getElementById('editId').value = '';
+                const currentFilterRT = document.getElementById('filterRT').value;
+                if (currentFilterRT !== 'ALL') {
+                    document.getElementById('inputRT').value = currentFilterRT;
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('wargaModal').classList.add('hidden');
+        }
+
+        function editWarga(id) {
+            const w = wargaData.find(item => item.id === id);
+            if (!w) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Data Warga';
+            document.getElementById('editId').value = w.id;
+            document.getElementById('inputRT').value = w.rt;
+            document.getElementById('inputBlok').value = w.blok;
+            document.getElementById('inputKK').value = w.kk;
+            document.getElementById('inputNIK').value = w.nik;
+            document.getElementById('inputNama').value = w.nama;
+            document.getElementById('inputUsia').value = w.usia;
+            document.getElementById('inputGender').value = w.gender;
+            document.getElementById('inputHubungan').value = w.hubungan;
+            document.getElementById('inputStatus').value = w.status;
+            document.getElementById('inputPekerjaan').value = w.pekerjaan;
+
+            openModal(true);
+        }
+
+        function saveWarga(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editId').value;
+
+            const payload = {
+                id: editId ? parseInt(editId) : Date.now(),
+                rt: document.getElementById('inputRT').value,
+                rw: 'RW 06',
+                blok: document.getElementById('inputBlok').value.trim(),
+                kk: document.getElementById('inputKK').value.trim(),
+                nik: document.getElementById('inputNIK').value.trim(),
+                nama: document.getElementById('inputNama').value.trim(),
+                usia: parseInt(document.getElementById('inputUsia').value),
+                gender: document.getElementById('inputGender').value,
+                hubungan: document.getElementById('inputHubungan').value,
+                status: document.getElementById('inputStatus').value,
+                pekerjaan: document.getElementById('inputPekerjaan').value.trim()
+            };
+
+            if (editId) {
+                const idx = wargaData.findIndex(w => w.id === parseInt(editId));
+                if (idx !== -1) wargaData[idx] = payload;
+                showToast('Data warga berhasil diperbarui!');
+            } else {
+                wargaData.unshift(payload);
+                showToast('Warga baru berhasil ditambahkan!');
+            }
+
+            syncStorage();
+            closeModal();
+            applyFilters();
+        }
+
+        // Kontrol Hapus Data
+        function promptDelete(id, nama) {
+            deleteTargetId = id;
+            document.getElementById('deleteTargetName').textContent = `Apakah Anda yakin ingin menghapus data "${nama}"?`;
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (deleteTargetId !== null) {
+                wargaData = wargaData.filter(w => w.id !== deleteTargetId);
+                syncStorage();
+                applyFilters();
+                showToast('Data warga telah dihapus.');
+                closeDeleteModal();
+            }
+        });
+
+        // Reset Data Contoh
+        function resetSampleData() {
+            wargaData = [...initialSampleData];
+            syncStorage();
+            document.getElementById('filterRT').value = 'ALL';
+            document.getElementById('filterGender').value = 'ALL';
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+            showToast('Data contoh berhasil dikembalikan.');
+        }
+
+        // Switch Tab Tampilan
+        function switchTab(mode) {
+            const secCharts = document.getElementById('section-charts');
+            const secSheet = document.getElementById('section-sheet');
+            const tabs = ['tab-all', 'tab-chart', 'tab-sheet'];
+
+            tabs.forEach(t => {
+                const el = document.getElementById(t);
+                el.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm', 'font-semibold');
+                el.classList.add('text-slate-600', 'hover:bg-slate-200/70', 'font-medium');
+            });
+
+            const activeEl = document.getElementById(`tab-${mode}`);
+            activeEl.classList.remove('text-slate-600', 'hover:bg-slate-200/70', 'font-medium');
+            activeEl.classList.add('bg-emerald-600', 'text-white', 'shadow-sm', 'font-semibold');
+
+            if (mode === 'all') {
+                secCharts.classList.remove('hidden');
+                secSheet.classList.remove('hidden');
+            } else if (mode === 'chart') {
+                secCharts.classList.remove('hidden');
+                secSheet.classList.add('hidden');
+            } else if (mode === 'sheet') {
+                secCharts.classList.add('hidden');
+                secSheet.classList.remove('hidden');
+            }
+        }
+
+        // Ekspor ke CSV (Kompatibel dengan Google Sheets & Microsoft Excel)
+        function exportToCSV() {
+            const headers = ['No', 'RT', 'RW', 'Perumahan', 'Desa', 'Kecamatan', 'Kabupaten', 'Blok/No Rumah', 'No KK', 'NIK', 'Nama Lengkap', 'Jenis Kelamin', 'Usia', 'Hubungan Keluarga', 'Pekerjaan', 'Status Hunian'];
+            
+            const rows = wargaData.map((w, idx) => [
+                idx + 1,
+                w.rt,
+                w.rw,
+                'Perumahan Bumi Cabean Asri',
+                'Kalipecabean',
+                'Candi',
+                'Sidoarjo',
+                `"${w.blok}"`,
+                `'${w.kk}`,
+                `'${w.nik}`,
+                `"${w.nama}"`,
+                w.gender,
+                w.usia,
+                w.hubungan,
+                `"${w.pekerjaan || '-'}"`,
+                w.status
+            ]);
+
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'Data_Warga_RW06_Bumi_Cabean_Asri.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        // Jalankan saat halaman dimuat
+        window.onload = function() {
+            // Sesuaikan tampilan info password default di kotak login menjadi 'user'
+            const infoBox = document.querySelector('#loginForm .font-mono.text-slate-800:last-child');
+            if (infoBox) infoBox.textContent = 'user';
+            
+            initRTDropdowns();
+            checkLoginStatus();
+        };
+    </script>
+</body>
+</html>
